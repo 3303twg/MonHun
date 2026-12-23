@@ -1,0 +1,70 @@
+{
+  "clips": [
+    {
+      "name": "Idle",
+      "first": 1,
+      "last": 61,
+      "loop": true
+    },
+    {
+      "name": "Jog",
+      "first": 62,
+      "last": 83,
+      "loop": true
+    },
+    {
+      "name": "Sprint",
+      "first": 84,
+      "last": 100,
+      "loop": true
+    },
+    {
+      "name": "Roll",
+      "first": 101,
+      "last": 128,
+      "loop": false
+    },
+    {
+      "name": "Slash",
+      "first": 129,
+      "last": 163,
+      "loop": false
+    },
+    {
+      "name": "Sweep",
+      "first": 164,
+      "last": 195,
+      "loop": false
+    },
+    {
+      "name": "Finisher",
+      "first": 196,
+      "last": 252,
+      "loop": false
+    },
+    {
+      "name": "Cleave",
+      "first": 253,
+      "last": 301,
+      "loop": false
+    },
+    {
+      "name": "Thrust",
+      "first": 302,
+      "last": 332,
+      "loop": false
+    },
+    {
+      "name": "Cast",
+      "first": 333,
+      "last": 359,
+      "loop": false
+    },
+    {
+      "name": "CastHold",
+      "first": 360,
+      "last": 408,
+      "loop": true
+    }
+  ]
+}

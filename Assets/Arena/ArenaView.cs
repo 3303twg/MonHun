@@ -19,17 +19,28 @@ public class ArenaView : MonoBehaviour
     public float followSmooth = 14f;
     public float collisionRadius = 0.22f;
     public LayerMask collisionMask = ~0;
+    public float ritualWeight;
+    public float ritualDistance = 9.4f;
+    public float ritualPitch = 27f;
+    public float chargeZoom;
+    public float shake;
 
     Vector3 pivot;
     float currentDistance;
+    float currentChargeZoom;
     bool cursorLocked = true;
+
+    public void AddShake(float amount)
+    {
+        shake = Mathf.Max(shake, amount);
+    }
 
     void Start()
     {
         currentDistance = distance;
         pivot = FocusPoint();
         SetCursorLock(true);
-        Apply();
+        Apply(pitch);
     }
 
     void OnDisable()
@@ -63,8 +74,12 @@ public class ArenaView : MonoBehaviour
         var target = FocusPoint();
         float follow = 1f - Mathf.Exp(-followSmooth * Time.deltaTime);
         pivot = Vector3.Lerp(pivot, target, follow);
-        currentDistance = Mathf.Lerp(currentDistance, distance, follow);
-        Apply();
+        currentChargeZoom = Mathf.Lerp(currentChargeZoom, chargeZoom, follow);
+        float framed = Mathf.Lerp(distance, ritualDistance, ritualWeight) + currentChargeZoom;
+        float framedPitch = Mathf.Lerp(pitch, ritualPitch, ritualWeight);
+        currentDistance = Mathf.Lerp(currentDistance, framed, follow);
+        shake = Mathf.MoveTowards(shake, 0f, Time.deltaTime * 1.7f);
+        Apply(framedPitch);
     }
 
     Vector3 FocusPoint()
@@ -72,9 +87,9 @@ public class ArenaView : MonoBehaviour
         return focus ? focus.position + Vector3.up * followHeight : new Vector3(0f, followHeight, 0f);
     }
 
-    void Apply()
+    void Apply(float framedPitch)
     {
-        var rot = Quaternion.Euler(pitch, yaw, 0f);
+        var rot = Quaternion.Euler(framedPitch, yaw, 0f);
         var desired = pivot + rot * (Vector3.back * currentDistance);
         var offset = desired - pivot;
         float length = offset.magnitude;
@@ -86,6 +101,12 @@ public class ArenaView : MonoBehaviour
                 if (!IsFocusHit(hit.transform))
                     desired = pivot + dir * Mathf.Max(minDistance * 0.55f, hit.distance - collisionRadius);
             }
+        }
+
+        if (shake > 0.001f)
+        {
+            float t = Time.time;
+            desired += rot * Vector3.right * (Mathf.Sin(t * 47f) * shake) + rot * Vector3.up * (Mathf.Cos(t * 39f) * shake * 0.72f);
         }
 
         transform.position = desired;

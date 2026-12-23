@@ -1,4 +1,4 @@
-// unity command script eval --file Tools/Arena/Assemble.cs --timeout 120
+// unity command 'script eval' --file Tools/Arena/Assemble.cs --timeout 120
 using System;
 using System.Linq;
 using UnityEditor;
@@ -15,6 +15,10 @@ const string fbxPath = arenaRoot + "Arena.fbx";
 
 if (EditorApplication.isPlayingOrWillChangePlaymode)
     throw new InvalidOperationException("Leave Play Mode before assembling the arena.");
+
+var hunterAsset=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Hunter/Hunter.prefab");
+var dummyAsset=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Hunter/Dummy.prefab");
+if (!hunterAsset || !dummyAsset) throw new InvalidOperationException("Build the Hunter prefabs first.");
 
 if (SceneManager.GetActiveScene().isDirty)
     EditorSceneManager.SaveOpenScenes();
@@ -97,42 +101,12 @@ var lookTarget = Node("Look Target");
 lookTarget.position = new Vector3(0f, 1.2f, 0f);
 lookTarget.gameObject.SetActive(false);
 
-var velvet = LoadMat(starfallRoot + "Materials/Velvet.mat");
-var gold = LoadMat(starfallRoot + "Materials/Gold.mat");
-var hunterBeacon = LoadMat(starfallRoot + "Materials/Beacon.mat");
-var hunterArmor = LoadMat(starfallRoot + "Materials/Obsidian.mat");
-var hunter = Node("Hunter");
+var hunter = ((GameObject)PrefabUtility.InstantiatePrefab(hunterAsset,scene)).transform;
 hunter.position = spawn.position + Vector3.up * 0.05f;
-var hunterBody = hunter.gameObject.AddComponent<CharacterController>();
-hunterBody.height = 1.82f;
-hunterBody.radius = 0.34f;
-hunterBody.center = new Vector3(0f, 0.91f, 0f);
-hunterBody.stepOffset = 0.38f;
-hunterBody.slopeLimit = 50f;
-hunterBody.skinWidth = 0.06f;
-hunter.gameObject.AddComponent<HunterMotor>();
-
-void HunterPart(string name, PrimitiveType type, Vector3 localPos, Vector3 localScale, Material mat, Vector3? localEuler = null)
-{
-    var go = GameObject.CreatePrimitive(type);
-    go.name = name;
-    go.transform.SetParent(hunter, false);
-    go.transform.localPosition = localPos;
-    go.transform.localScale = localScale;
-    if (localEuler.HasValue)
-        go.transform.localRotation = Quaternion.Euler(localEuler.Value);
-    var col = go.GetComponent<Collider>();
-    if (col) UnityEngine.Object.DestroyImmediate(col);
-    go.GetComponent<MeshRenderer>().sharedMaterial = mat;
-}
-
-HunterPart("Body", PrimitiveType.Capsule, new Vector3(0f, 0.92f, 0f), new Vector3(0.68f, 0.82f, 0.68f), velvet);
-HunterPart("Head", PrimitiveType.Sphere, new Vector3(0f, 1.68f, 0.02f), new Vector3(0.38f, 0.38f, 0.38f), gold);
-HunterPart("Visor", PrimitiveType.Cube, new Vector3(0f, 1.68f, 0.16f), new Vector3(0.28f, 0.08f, 0.08f), hunterBeacon);
-HunterPart("Shoulder L", PrimitiveType.Cube, new Vector3(-0.34f, 1.28f, 0f), new Vector3(0.22f, 0.16f, 0.28f), hunterArmor);
-HunterPart("Shoulder R", PrimitiveType.Cube, new Vector3(0.34f, 1.28f, 0f), new Vector3(0.22f, 0.16f, 0.28f), hunterArmor);
-HunterPart("Blade", PrimitiveType.Cube, new Vector3(0.42f, 0.92f, 0.18f), new Vector3(0.08f, 0.08f, 0.92f), gold, new Vector3(-18f, 12f, 8f));
-HunterPart("Cape", PrimitiveType.Cube, new Vector3(0f, 1.05f, -0.22f), new Vector3(0.46f, 0.72f, 0.06f), velvet);
+PrefabUtility.RecordPrefabInstancePropertyModifications(hunter);
+var dummy = ((GameObject)PrefabUtility.InstantiatePrefab(dummyAsset,scene)).transform;
+dummy.position=spawn.position+new Vector3(0,.006f,3.15f);
+PrefabUtility.RecordPrefabInstancePropertyModifications(dummy);
 
 RenderSettings.ambientMode = AmbientMode.Flat;
 RenderSettings.ambientLight = new Color(0.28f, 0.34f, 0.5f);
@@ -182,12 +156,12 @@ data.renderPostProcessing = true;
 data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
 var view = camGo.AddComponent<ArenaView>();
 view.focus = hunter;
-view.distance = 7.6f;
+view.distance = 4.85f;
 view.minDistance = 3.2f;
 view.maxDistance = 18f;
 view.yaw = 0f;
-view.pitch = 16f;
-view.followHeight = 1.52f;
+view.pitch = 13f;
+view.followHeight = 1.16f;
 cam.fieldOfView = 55f;
 var hunterCamRot = Quaternion.Euler(view.pitch, view.yaw, 0f);
 var hunterPivot = hunter.position + Vector3.up * view.followHeight;

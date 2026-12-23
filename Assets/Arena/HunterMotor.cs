@@ -13,6 +13,7 @@ public class HunterMotor : MonoBehaviour
     public float groundedStick = -2.4f;
 
     CharacterController body;
+    HunterCombat combat;
     float vertical;
 
     public bool Running { get; private set; }
@@ -21,6 +22,7 @@ public class HunterMotor : MonoBehaviour
     void Awake()
     {
         body = GetComponent<CharacterController>();
+        combat = GetComponent<HunterCombat>();
         body.height = 1.82f;
         body.radius = 0.34f;
         body.center = new Vector3(0f, 0.91f, 0f);
@@ -51,7 +53,15 @@ public class HunterMotor : MonoBehaviour
         float speed = Running ? runSpeed : walkSpeed;
         PlanarVelocity = wish * speed;
 
-        if (wish.sqrMagnitude > 0.01f)
+        var displacement = PlanarVelocity * Time.deltaTime;
+        if (combat && combat.isActiveAndEnabled &&
+            combat.Drive(wish, Running, body.isGrounded, Time.deltaTime, out var actionStep))
+        {
+            displacement = actionStep;
+            Running = false;
+            PlanarVelocity = actionStep / Mathf.Max(.0001f, Time.deltaTime);
+        }
+        else if (wish.sqrMagnitude > 0.01f)
         {
             var target = Quaternion.LookRotation(wish, Vector3.up);
             transform.rotation = Quaternion.Slerp(
@@ -64,7 +74,7 @@ public class HunterMotor : MonoBehaviour
             vertical = groundedStick;
         vertical += gravity * Time.deltaTime;
 
-        body.Move((PlanarVelocity + Vector3.up * vertical) * Time.deltaTime);
+        body.Move(displacement + Vector3.up * (vertical * Time.deltaTime));
     }
 
     static Vector2 ReadMove()
